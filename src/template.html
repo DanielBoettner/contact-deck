@@ -17,7 +17,7 @@ __LICENSE__
 <header class="header"><div class="identity"><h1 id="identity">Contact Deck</h1></div><button id="globalMenu" class="round-icon global-menu" aria-label="Menü öffnen" title="Menü öffnen">⋯</button></header>
 <nav class="tabs" id="tabs" aria-label="Kontakt auswählen" hidden></nav>
 <main class="deck">
-<article id="empty" class="card empty"><h2>Dein Kontakt. Deine Wahl.</h2><p>Erstelle dein eigenes QR-Kartenetui. Deine Daten bleiben auf diesem Gerät.</p><button id="start" type="button">Etui erstellen</button><button id="importStart" type="button">Vorhandenes Etui importieren</button></article>
+<article id="empty" class="card empty"><h2>Dein Kontakt. Deine Wahl.</h2><p>Erstelle dein eigenes QR-Kartenetui. Deine Daten bleiben auf diesem Gerät.</p><button id="start" type="button">Etui erstellen</button><button id="importStart" type="button">Vorhandenes Etui importieren</button><label class="language-choice"><span>Sprache</span> <select id="welcomeLanguage" aria-label="Sprache"><option value="de">Deutsch</option><option value="en">English</option></select></label></article>
 <article class="card" id="card" hidden>
 <div class="headline"><div class="brand-unit"><div class="brand-icon" id="cardIcon" aria-hidden="true"></div><h2 id="title"></h2></div><button class="round-icon" id="settingsBtn" aria-label="Kartenoptionen" title="Kartenoptionen"></button></div>
 <div class="qr-zone"><button class="qr-trigger" id="qr" type="button" aria-label="QR-Code vergrößern"></button></div>
@@ -29,7 +29,7 @@ __LICENSE__
 <div id="allConfig"><p class="helper">Wähle die Kontaktwege für die vollständige Karte.</p><div id="settingsFields" class="settings-grid"></div><p id="settingsPhoneNote" class="helper"></p>
 <div class="photo-block"><div class="photo-row"><div class="photo-preview" id="photoPreview"></div><div><strong>Kontaktbild</strong><p class="helper">Nur lokal gespeichert.</p><button id="choosePhoto">Foto wählen</button><input id="photoInput" type="file" accept="image/*" hidden></div></div>
 <label class="photo-switch"><input id="photoQRToggle" type="checkbox" disabled>Mini-Foto im QR-Code</label><p id="photoNote"></p><button id="removePhoto" hidden>Foto entfernen</button></div></div>
-<div class="menu-extra">
+<div class="menu-extra"><label class="language-choice"><span>Sprache</span> <select id="settingsLanguage" aria-label="Sprache"><option value="de">Deutsch</option><option value="en">English</option></select></label>
 <button id="editProfile">Kontaktdaten bearbeiten</button>
 <button id="exportPNG">Diese Karte als PNG</button>
 <button id="found">Handy-gefunden-Sperrbildschirm</button>
@@ -61,6 +61,7 @@ __LICENSE__
 <div id="toast" class="toast" hidden role="status"></div>
 <script id="deck-state" type="application/json">{}</script>
 <script>__QR_LIB__</script>
+<script>__I18N__</script>
 <script>__CORE__</script>
 <script>__APP__</script>
 </body></html>

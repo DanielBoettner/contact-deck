@@ -1,33 +1,38 @@
 # Contact Deck
 
-Ein lokales, visuelles QR-Kartenetui. Statt bei jedem Kontakt dieselben Daten preiszugeben, lässt sich gezielt eine Telefonnummer, ein Messenger-Link, eine Website oder eine ausgewählte vCard vorzeigen. Die vollständige Karte kann optional ein kleines, lokal verarbeitetes Kontaktfoto enthalten.
+[Deutsch](README.de.md)
 
-**Live:** https://contactdeck.labs.est-in.eu/  
-**Standalone:** https://contactdeck.labs.est-in.eu/Contact-Deck.html
+A local, visual QR contact deck. Instead of revealing every contact detail, share a phone number, messenger link, website or a selected vCard. The complete card can optionally include a tiny, locally processed contact photo.
 
-## Nutzen
-- Installierbare PWA (HTTPS) mit Cache-first-Service-Worker und lokaler Speicherung; keine Datenbank, kein Konto, keine Analyse.
-- Offline-HTML als leeres oder personalisiertes Etui. Die App teilen: QR enthält nur die öffentliche App-Adresse, nie persönliche Daten.
-- QR- oder vCard-Modus, Swipe, QR-Vollansicht und Export als PNG. Spezieller Sperrbildschirm „Handy gefunden?“ mit alternativer Kontaktmöglichkeit.
-- Manuelle Aktualisierung im Info-Menü. Nach der initialen Installation liefert der Service Worker die Oberfläche aus dem Cache; der Browser kann eigene Update-Prüfungen durchführen. Wenn Website-Daten entfernt werden, kann der Offline-Cache und die persönliche Konfiguration verloren gehen.
+**Live PWA:** https://contactdeck.labs.est-in.eu/
+**Standalone HTML:** https://contactdeck.labs.est-in.eu/Contact-Deck.html
 
-## Entwicklung / Self-hosting
+## Features
+- German and English bundled offline. The device language is selected on first use; change it in the menu without installing another PWA.
+- Installable PWA (HTTPS) with cache-first service worker and local storage. No database, account, analytics or contact uploads.
+- Blank or personalized offline HTML export. The app-sharing QR contains only the public app address, never personal data.
+- Contact-card or direct-link QR, swipe navigation, fullscreen QR, PNG export and a lost-phone lock screen with an alternative contact method.
+- Manual update check in the info menu. The service worker serves the cached interface after the initial installation; the browser can still perform its own service worker update checks. Clearing browser data may remove the cache and profile; back up your deck as HTML.
 
-Node.js 22+; keine npm-Abhängigkeiten.
+## Development and self-hosting
+
+Node.js 22+; no npm dependencies.
 
 ```sh
 npm run verify
 python3 -m http.server 8080 --directory dist
 ```
 
-Für eine andere Domain beim Build `CONTACT_DECK_URL=https://example.org/contact-deck/ npm run build` setzen. Der Browser darf auf localhost installieren, produktiv muss HTTPS vorhanden sein. `dist/` kann bei beliebigem statischen Hosting bereitgestellt werden. Cloudflare Pages: Direct Upload des Verzeichnisses ohne Functions, keine Kontaktdaten in statischen Dateien. `sw.js` bei Auslieferung nicht langfristig zwischenspeichern, damit eine neue Version überprüfbar bleibt. Bei Änderungen Version in `package.json` erhöhen, Tests durchführen, neues Dist bauen, veröffentlichen. Digitales Etui und Foto sind rein lokal; der Host kann übliche Zugriffs- und HTTP-Protokolldaten sehen. Links werden in QR-Codes nur als Text kodiert. Empfänger entscheiden selbst, ob sie den Link öffnen.
+Set `CONTACT_DECK_URL=https://example.org/contact-deck/ npm run build` for another canonical address. Localhost is suitable for testing; production requires HTTPS. Deploy `dist/` to any static host. Cloudflare Pages supports static uploads without Functions. Do not long-cache `sw.js` at the HTTP layer. The host can see ordinary HTTP access logs, but contact details and photos remain local. URLs are only encoded as text in QR codes; recipients choose whether to open them.
 
-Die verwendete QR-Code-Bibliothek von Project Nayuki ist MIT-lizenziert (Lizenz im Quelltext). Das Projekt enthält keine persönlichen Kontaktdaten. Projektlizenz: [MIT](LICENSE). Der öffentliche Quellcode wird EU-first über OpenCommit geführt; GitHub und das selbst gehostete GitLab dienen als Spiegel beziehungsweise intern als Build-/Deployment-System. Ein Pages-Deployment ist eine zusätzliche PWA-Instanz mit eigenem Speicher. Persönliche Etuis zwischen verschiedenen Adressen über den HTML-Export/-Import übertragen.
+Optional browser acceptance: provide Playwright and Chrome (`PLAYWRIGHT_MODULE` and `CHROME`) and run `node tests/browser.cjs`. QR images can be independently decoded with Pillow/libzbar using `python3 tests/decode.py`. Test data is synthetic.
 
-Browser-Abnahme: optional Playwright und Chrome bereitstellen (`PLAYWRIGHT_MODULE` und `CHROME`), dann `node tests/browser.cjs`. QR-Bilder können mit Pillow/libzbar und `python3 tests/decode.py` unabhängig zurückgelesen werden. Testdaten sind künstlich.
+## Source and release
 
-## Veröffentlichungsprinzip
+OpenCommit is the EU-first public source; GitHub is a one-way mirror, and the self-hosted GitLab is the internal build and deployment system. A static `gh-pages` branch contains the built app; enable Pages on that branch. Each installation origin has separate local storage and offline cache; use HTML export/import to move a deck. Subpath hosting scopes the manifest, service worker and profile data to that app path.
 
-OpenCommit ist die öffentliche Quelle. Eine zusätzliche Pages-Auslieferung kann aus dem identischen `dist/` erfolgen, ohne externe Laufzeit-Abhängigkeiten. Auf einem Pages-Host mit Unterverzeichnis sind Manifest, Service Worker und Speicher auf dieses Unterverzeichnis begrenzt. Bei GitHub Pages ein statisches Build auf einen separaten `gh-pages`-Branch legen, eine leere `.nojekyll` beifügen, Publishing source auf diesen Branch setzen. Der App-QR zeigt standardmäßig zur EU-gehosteten App; `CONTACT_DECK_URL` kann für einen eigenen Host geändert werden.
+Update the version in `package.json`, run tests and build, then publish the same verified release to the mirrors.
 
-GitHub ist ein Spiegel, keine zweite Entwicklungsquelle. Änderungen zuerst in der öffentlichen EU-Quelle pflegen und dann die geprüften Branches/Tags in die Spiegel übernehmen.
+## License
+
+[MIT](LICENSE). The QR code generator library by Project Nayuki is MIT-licensed; its original notice is included in the source and build. No personal contact data is included in the repository.

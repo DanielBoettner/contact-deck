@@ -6,7 +6,7 @@ const calls=[];const server=http.createServer((req,res)=>{calls.push(req.method+
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
 const errors=[],external=[],results=[],expected=[];let ctx;
 try{
- ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(url))external.push(r.url())});
+ ctx=await browser.newContext({locale:'de-DE',viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(url))external.push(r.url())});
  const click=id=>p.locator('#'+id).click();const close=async id=>p.locator('#'+id+' [data-close]').click();
  const download=async(id,name)=>{const a=p.waitForEvent('download');await click(id);const d=await a;await d.saveAs(path.join(out,name))};
  const details=async()=>{await click('settingsBtn');await click('details');const v=await p.locator('#payloadText').textContent();await close('infoDialog');return v};

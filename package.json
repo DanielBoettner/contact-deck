@@ -1,6 +1,6 @@
 {
   "name": "contact-deck",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "description": "Local-first QR contact card deck and offline PWA",

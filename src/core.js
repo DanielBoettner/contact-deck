@@ -1,8 +1,12 @@
 /* Pure validation, vCard data and card catalog. No I/O. */
 const DeckCore = (() => {
+  const L=typeof DeckI18n!=='undefined'?DeckI18n:require('./i18n.js');
+  let language=L.browserLanguage();const T=key=>L.translate(key,language);
   const ids = ['phone','telegram','whatsapp','signal','web','email','linkedin'];
-  const labels = {all:'Alle',phone:'Telefon',telegram:'Telegram',whatsapp:'WhatsApp',signal:'Signal',web:'Website',email:'E-Mail',linkedin:'LinkedIn'};
-  const titles = {...labels,all:'Komplett',phone:'Mobilnummer'};
+  const germanLabels = {all:'Alle',phone:'Telefon',telegram:'Telegram',whatsapp:'WhatsApp',signal:'Signal',web:'Website',email:'E-Mail',linkedin:'LinkedIn'};
+  const labels={},titles={};
+  function setLanguage(lang){language=L.normalize(lang);for(const [id,name] of Object.entries(germanLabels)){labels[id]=T(name);titles[id]=T(id==='all'?'Komplett':id==='phone'?'Mobilnummer':name)}}
+  setLanguage(language);
   const clean = (x,n=240) => String(x??'').trim().replace(/[\x00-\x1f\x7f]/g,'').slice(0,n);
   const esc = x => String(x).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');
   function value(id, raw) {
@@ -10,19 +14,19 @@ const DeckCore = (() => {
     if(!input) return '';
     if(id==='phone') {
       const tel=input.replace(/[\s()-]/g,'');
-      if(!/^\+[1-9]\d{6,14}$/.test(tel)) throw Error('Telefon bitte mit internationaler Vorwahl eingeben.');
+      if(!/^\+[1-9]\d{6,14}$/.test(tel)) throw Error(T('Telefon bitte mit internationaler Vorwahl eingeben.'));
       return tel;
     }
     if(id==='email') {
-      if(!/^[^\s@<>:;,]+@[^\s@<>:;,]+\.[^\s@<>:;,]+$/.test(input)) throw Error('Ungültige E-Mail-Adresse.');
+      if(!/^[^\s@<>:;,]+@[^\s@<>:;,]+\.[^\s@<>:;,]+$/.test(input)) throw Error(T('Ungültige E-Mail-Adresse.'));
       return input;
     }
-    let u; try{u=new URL(input)}catch{throw Error(labels[id]+' benötigt einen vollständigen HTTPS-Link.')}
-    if(u.protocol!=='https:'||u.username||u.password||u.port) throw Error(labels[id]+': Nur HTTPS-Links ohne Zugangsdaten.');
+    let u; try{u=new URL(input)}catch{throw Error(labels[id]+T(' benötigt einen vollständigen HTTPS-Link.'))}
+    if(u.protocol!=='https:'||u.username||u.password||u.port) throw Error(labels[id]+T(': Nur HTTPS-Links ohne Zugangsdaten.'));
     const hosts={telegram:['t.me','telegram.me'],whatsapp:['wa.me','api.whatsapp.com'],signal:['signal.me'],linkedin:['linkedin.com','www.linkedin.com']};
-    if(hosts[id]&&!hosts[id].includes(u.hostname)) throw Error(labels[id]+': Link bitte aus der zugehörigen App kopieren.');
-    if(id!=='web'&&(!u.pathname||u.pathname==='/')&&!u.hash) throw Error(labels[id]+': Bitte einen persönlichen Kontakt-Link eingeben.');
-    if(u.href.length>240) throw Error(labels[id]+': Link ist zu lang.');
+    if(hosts[id]&&!hosts[id].includes(u.hostname)) throw Error(labels[id]+T(': Link bitte aus der zugehörigen App kopieren.'));
+    if(id!=='web'&&(!u.pathname||u.pathname==='/')&&!u.hash) throw Error(labels[id]+T(': Bitte einen persönlichen Kontakt-Link eingeben.'));
+    if(u.href.length>240) throw Error(labels[id]+T(': Link ist zu lang.'));
     return u.href;
   }
   function profile(raw) {
@@ -47,8 +51,8 @@ const DeckCore = (() => {
     const p=profile(raw.profile||{});
     const wanted=Array.isArray(raw.wanted)?raw.wanted.filter(id=>p[id]&&ids.includes(id)):available(p);
     const photo=raw.photo&&validPhoto(raw.photo.large)&&raw.photo.large.length<400000?{large:raw.photo.large,tiny:validPhoto(raw.photo.tiny)&&raw.photo.tiny.length<5000?raw.photo.tiny:'',tinySize:Number(raw.photo.tinySize)||0}:null;
-    return {profile:p,wanted:[...new Set(wanted)],photo,photoInQR:!!photo?.tiny&&!!raw.photoInQR,modes:Object.fromEntries(ids.map(id=>[id,raw.modes?.[id]==='direct'?'direct':'contact'])),active:raw.active==='all'||available(p).includes(raw.active)?raw.active:'all'};
+    return {lang:L.normalize(raw.lang||L.browserLanguage()),profile:p,wanted:[...new Set(wanted)],photo,photoInQR:!!photo?.tiny&&!!raw.photoInQR,modes:Object.fromEntries(ids.map(id=>[id,raw.modes?.[id]==='direct'?'direct':'contact'])),active:raw.active==='all'||available(p).includes(raw.active)?raw.active:'all'};
   }
-  return {ids,labels,titles,clean,profile,value,route,field,card,available,exposesNumber,state};
+  return {ids,labels,titles,setLanguage,clean,profile,value,route,field,card,available,exposesNumber,state};
 })();
 if(typeof module!=='undefined')module.exports=DeckCore;

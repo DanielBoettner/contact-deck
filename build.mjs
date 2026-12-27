@@ -2,12 +2,12 @@ import {readFileSync as read,writeFileSync as write,mkdirSync,copyFileSync,readd
 import {createHash} from 'node:crypto';
 const pkg=JSON.parse(read('package.json','utf8')),v=pkg.version,text=p=>read(p,'utf8');
 const canonical=new URL(process.env.CONTACT_DECK_URL||'https://contactdeck.labs.est-in.eu/');if(canonical.protocol!=='https:'||canonical.username||canonical.password||canonical.search||canonical.hash||!canonical.pathname.endsWith('/'))throw Error('CONTACT_DECK_URL must be an HTTPS URL ending in /');
-const parts={'__LICENSE__':text('LICENSE'),'__STYLE__':text('src/style.css'),'__QR_LIB__':text('vendor/qrcodegen.js'),'__CORE__':text('src/core.js'),'__APP__':text('src/app.js').replaceAll('__VERSION__',v).replace('__PUBLIC_URL__',()=>canonical.href.replace(/'/g,'%27'))};
+const parts={'__LICENSE__':text('LICENSE'),'__STYLE__':text('src/style.css'),'__QR_LIB__':text('vendor/qrcodegen.js'),'__I18N__':text('src/i18n.js'),'__CORE__':text('src/core.js'),'__APP__':text('src/app.js').replaceAll('__VERSION__',v).replace('__PUBLIC_URL__',()=>canonical.href.replace(/'/g,'%27'))};
 let html=text('src/template.html');
 for(const [token,value] of Object.entries(parts))html=html.replace(token,()=>value);
 mkdirSync('dist',{recursive:true});write('dist/index.html',html);write('dist/Contact-Deck.html',html);
 for(const f of readdirSync('static'))copyFileSync('static/'+f,'dist/'+f);
-const manifest={id:'./',name:'Contact Deck',short_name:'Contact Deck',description:'Lokales, offline-fähiges QR-Kartenetui',start_url:'./',scope:'./',display:'standalone',background_color:'#102126',theme_color:'#102126',lang:'de',icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:'icon-maskable.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+const manifest={id:'./',name:'Contact Deck',short_name:'Contact Deck',description:'Local, offline-capable QR contact deck',start_url:'./',scope:'./',display:'standalone',background_color:'#102126',theme_color:'#102126',lang:'en',icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:'icon-maskable.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]};
 write('dist/manifest.webmanifest',JSON.stringify(manifest,null,2)+'\n');
 const digest=createHash('sha256');for(const f of ['index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png','Contact-Deck.html'])digest.update(f).update(read('dist/'+f));
 const hash=digest.digest('hex').slice(0,16);
