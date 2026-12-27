@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de" data-theme="phone">
+<head>
+<!--
+__LICENSE__
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102126">
+<meta name="description" content="Ein lokales, offline-fähiges QR-Kartenetui für deine Kontakte.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src data: blob: 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Contact Deck</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<div class="app">
+<header class="header"><div class="identity"><h1 id="identity">Contact Deck</h1></div><button id="globalMenu" class="round-icon global-menu" aria-label="Menü öffnen" title="Menü öffnen">⋯</button></header>
+<nav class="tabs" id="tabs" aria-label="Kontakt auswählen" hidden></nav>
+<main class="deck">
+<article id="empty" class="card empty"><h2>Dein Kontakt. Deine Wahl.</h2><p>Erstelle dein eigenes QR-Kartenetui. Deine Daten bleiben auf diesem Gerät.</p><button id="start" type="button">Etui erstellen</button><button id="importStart" type="button">Vorhandenes Etui importieren</button></article>
+<article class="card" id="card" hidden>
+<div class="headline"><div class="brand-unit"><div class="brand-icon" id="cardIcon" aria-hidden="true"></div><h2 id="title"></h2></div><button class="round-icon" id="settingsBtn" aria-label="Kartenoptionen" title="Kartenoptionen"></button></div>
+<div class="qr-zone"><button class="qr-trigger" id="qr" type="button" aria-label="QR-Code vergrößern"></button></div>
+<div class="fields" id="allFields"><div id="fieldIcons" class="channel-strip" aria-label="Gewählte Kontaktfelder" role="group"></div><div class="selection-count" id="selectionCount"></div></div>
+<div class="mode" id="modeGroup" role="group" aria-label="QR-Code-Art"><button type="button" id="contactMode" aria-label="Name und Kontaktweg als Visitenkarte" title="Visitenkarte"></button><button type="button" id="directMode" aria-label="Direkter QR-Link" title="Direkter QR-Link"></button></div>
+</article>
+</main></div>
+<dialog id="settingsDialog" class="info-dialog"><div class="dialog-head"><h2>Kartenetui</h2><button class="dialog-close" data-close aria-label="Schließen">×</button></div>
+<div id="allConfig"><p class="helper">Wähle die Kontaktwege für die vollständige Karte.</p><div id="settingsFields" class="settings-grid"></div><p id="settingsPhoneNote" class="helper"></p>
+<div class="photo-block"><div class="photo-row"><div class="photo-preview" id="photoPreview"></div><div><strong>Kontaktbild</strong><p class="helper">Nur lokal gespeichert.</p><button id="choosePhoto">Foto wählen</button><input id="photoInput" type="file" accept="image/*" hidden></div></div>
+<label class="photo-switch"><input id="photoQRToggle" type="checkbox" disabled>Mini-Foto im QR-Code</label><p id="photoNote"></p><button id="removePhoto" hidden>Foto entfernen</button></div></div>
+<div class="menu-extra">
+<button id="editProfile">Kontaktdaten bearbeiten</button>
+<button id="exportPNG">Diese Karte als PNG</button>
+<button id="found">Handy-gefunden-Sperrbildschirm</button>
+<button id="details">QR-Inhalt ansehen</button>
+<button id="download" title="Visitenkarte exportieren">Kontaktdatei (.vcf) exportieren</button>
+<button id="keepDeck">Mein Etui als HTML speichern</button>
+<button id="importDeck">Etui importieren</button>
+<button id="shareApp">App ohne Kontaktdaten teilen</button>
+<button id="about">Info · Installation · Aktualisieren</button>
+</div></dialog>
+<dialog id="profileDialog" class="info-dialog"><div class="dialog-head"><h2>Deine Kontaktdaten</h2><button class="dialog-close" data-close aria-label="Schließen">×</button></div>
+<p class="dialog-note">Nur der Name ist erforderlich. Gib Messenger-Links von deinen eigenen Profilen ein. Kein Konto, keine Übermittlung.</p>
+<div class="form-grid" id="profileFields">
+<label>Name <input id="name" maxlength="100" autocomplete="name" placeholder="Vor- und Nachname"></label>
+<label>Telefon (international) <input id="phone" maxlength="40" type="tel" autocomplete="tel" placeholder="+49 …"></label>
+<label>Telegram-Link <input id="telegram" maxlength="240" inputmode="url" placeholder="https://t.me/…"></label>
+<label>WhatsApp-Link <input id="whatsapp" maxlength="240" inputmode="url" placeholder="https://wa.me/…"></label>
+<label>Signal-Link <input id="signal" maxlength="240" inputmode="url" placeholder="https://signal.me/…"></label>
+<label>Website <input id="web" maxlength="240" inputmode="url" placeholder="https://…"></label>
+<label>E-Mail <input id="email" maxlength="160" type="email" autocomplete="email" placeholder="name@example.org"></label>
+<label>LinkedIn-Link <input id="linkedin" maxlength="240" inputmode="url" placeholder="https://www.linkedin.com/in/…"></label>
+</div><p id="profileError" role="alert"></p><div class="dialog-actions"><button id="saveProfile" class="accent">Übernehmen</button></div></dialog>
+<dialog id="scanDialog"><div class="scan-head"><div class="scan-title-group"><div class="brand-icon" id="scanIcon"></div><div><strong id="scanTitle"></strong><small id="scanName"></small></div></div><button class="dialog-close" data-close aria-label="Vollbild schließen">×</button></div><div class="scan-large" id="scanLarge"></div></dialog>
+<dialog id="infoDialog" class="info-dialog"><div class="dialog-head"><h2>QR-Inhalt</h2><button class="dialog-close" data-close aria-label="Schließen">×</button></div><p id="infoNote"></p><pre id="payloadText"></pre><p>Nur der sichtbare QR enthält die gewählte Auswahl. Das personalisierte HTML enthält dein gesamtes Etui.</p></dialog>
+<dialog id="shareDialog" class="info-dialog"><div class="dialog-head"><h2>Contact Deck teilen</h2><button class="dialog-close" data-close aria-label="Schließen">×</button></div><p>Dieser QR öffnet nur die leere App. Keine deiner Kontaktdaten sind darin enthalten.</p><div id="shareCode"></div><p id="shareURL"></p><div class="dialog-actions"><button id="shareLink">Link teilen/kopieren</button><button id="blankDeck">Leere HTML-Datei speichern</button><button id="sharePNG">App-QR als PNG</button></div></dialog>
+<dialog id="foundDialog" class="info-dialog"><div class="dialog-head"><h2>Handy gefunden?</h2><button class="dialog-close" data-close aria-label="Schließen">×</button></div><p class="dialog-note">Wähle eine Kontaktmöglichkeit, die unabhängig vom verlorenen Handy erreichbar ist. Nur dieses Feld erscheint im QR. Bei fremden Kontaktdaten vorher um Erlaubnis bitten.</p><div class="form-grid"><label>Kontaktart<select id="foundType"><option value="email">E-Mail</option><option value="phone">Alternative Telefonnummer</option><option value="web">Kontakt-Link</option></select></label><label>Alternative Kontaktmöglichkeit<input id="foundValue" maxlength="240" autocomplete="off"></label><label>Kurzer Hinweis<input id="foundText" maxlength="80" value="Handy gefunden? Bitte melden."></label><label>Format<select id="foundSize"><option value="1080x2400">1080 × 2400 (Pixel 8)</option><option value="1080x1920">1080 × 1920</option><option value="1440x3200">1440 × 3200</option></select></label><label>QR-Position<select id="foundPosition"><option value="middle">Mitte</option><option value="lower">Weiter unten</option></select></label></div><p id="foundError" role="alert"></p><button id="foundExport" class="accent">Sperrbildschirm-PNG speichern</button><p class="dialog-note">Das Bild danach in den Systemeinstellungen als Sperrbildschirm auswählen. Teste den QR mit einem zweiten Handy; Uhr und Benachrichtigungen dürfen ihn nicht verdecken.</p></dialog>
+<dialog id="aboutDialog" class="info-dialog"><div class="dialog-head"><h2>Über Contact Deck</h2><button class="dialog-close" data-close aria-label="Schließen">×</button></div><p id="version"></p><p>Die App ist ein statisches, lokales QR-Kartenetui. Keine Konten, keine Analyse, keine Kontaktübertragung. Deine Auswahl wird nur auf diesem Gerät gespeichert; ein personalisierter HTML-Export enthält sie ebenfalls.</p><p>Nach dem ersten Laden stellt der Service Worker die PWA aus dem lokalen Cache bereit. Die App fragt beim Öffnen nicht nach neuen Inhalten. Der Browser kann selbst eine Service-Worker-Aktualisierungsprüfung durchführen. Wenn du Browserdaten löschst, kann die App ihre Daten und den Offline-Cache verlieren. Sichere deshalb dein Etui als HTML.</p><p>Die heruntergeladene HTML funktioniert auch ohne Service Worker. Die installierbare Version braucht HTTPS. Bei einer Installation über Chrome: Menü → App installieren bzw. Zum Startbildschirm hinzufügen.</p><p id="offlineStatus" role="status"></p><div class="dialog-actions"><button id="install" hidden>App installieren</button><button id="update">Nach Update suchen</button><button id="openSite">Installierbare Version öffnen</button><button id="reset">Lokale Daten löschen</button></div></dialog>
+<input id="importInput" type="file" accept=".html,.json,text/html,application/json" hidden>
+<div id="toast" class="toast" hidden role="status"></div>
+<script id="deck-state" type="application/json">{}</script>
+<script>__QR_LIB__</script>
+<script>__CORE__</script>
+<script>__APP__</script>
+</body></html>

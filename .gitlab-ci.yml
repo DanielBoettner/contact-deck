@@ -1,0 +1,12 @@
+stages: [verify]
+verify:
+  stage: verify
+  tags: [contact-deck-ci]
+  image: node:24.23.0-slim@sha256:8e12e31d005d7c14673383bdc64449a483168ec397230792c493fce5c28013e8
+  script:
+    - npm run verify
+    - node --check dist/sw.js
+    - test -s dist/manifest.webmanifest
+  artifacts:
+    paths: [dist/]
+    expire_in: 7 days

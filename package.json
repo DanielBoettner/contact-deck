@@ -1,0 +1,9 @@
+{
+  "name": "contact-deck",
+  "version": "0.1.2",
+  "private": true,
+  "license": "MIT",
+  "description": "Local-first QR contact card deck and offline PWA",
+  "scripts": {"build":"node build.mjs","test":"node --test tests/core.test.cjs","verify":"npm test && npm run build"},
+  "engines":{"node":">=22"}
+}
