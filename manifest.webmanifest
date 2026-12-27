@@ -2,13 +2,13 @@
   "id": "./",
   "name": "Contact Deck",
   "short_name": "Contact Deck",
-  "description": "Lokales, offline-fähiges QR-Kartenetui",
+  "description": "Local, offline-capable QR contact deck",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#102126",
   "theme_color": "#102126",
-  "lang": "de",
+  "lang": "en",
   "icons": [
     {
       "src": "icon-192.png",
